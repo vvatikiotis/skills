@@ -1,0 +1,54 @@
+{
+  "name": "vvatikiotis-skills",
+  "owner": {
+    "name": "vvatikiotis"
+  },
+  "plugins": [
+    {
+      "name": "software-engineering",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./babysit-pr",
+        "./behavior-specification",
+        "./catch-up",
+        "./codebase-design",
+        "./codebase-overview",
+        "./diagnosing-bugs",
+        "./domain-modeling",
+        "./file-pr",
+        "./full-send",
+        "./full-stop",
+        "./grill-with-docs",
+        "./grilling",
+        "./implement",
+        "./implement-spec",
+        "./improve-codebase-architecture",
+        "./leaving-pr-comments",
+        "./modernize",
+        "./prototype",
+        "./research",
+        "./retro",
+        "./review-standards-spec",
+        "./setup-repo",
+        "./takeover",
+        "./tdd",
+        "./to-tickets",
+        "./triage",
+        "./wayfinder",
+        "./wizard",
+        "./writing-for-agents"
+      ]
+    },
+    {
+      "name": "general",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./lavish-artifacts",
+        "./wait-what",
+        "./writing-for-agents"
+      ]
+    }
+  ]
+}

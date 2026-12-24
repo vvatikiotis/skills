@@ -1,0 +1,5 @@
+interface:
+  display_name: "Codebase Overview"
+  short_description: "Map an unfamiliar codebase"
+policy:
+  allow_implicit_invocation: false
