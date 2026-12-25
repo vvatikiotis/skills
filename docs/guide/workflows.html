@@ -204,7 +204,7 @@ const WF = [
    ['/to-tickets','Vertical-slice tickets on the tracker, each with its scenario IDs and what blocks it.']],
   stop:'Tickets ready for /implement or /implement-spec.'},
  {id:'big',name:'Plan big work',when:'The work is bigger than one session can hold.',
-  e:[['wayfinder',1],['to-tickets',2]],
+  e:[['wayfinder',1],['to-tickets',3]],  // step 2 is /wayfinder again, with the map
   // A wayfinder prototype ticket keeps only the decision; tdd builds it later.
   skip:[['prototype','tdd']],
   steps:[['/wayfinder <idea>','Names the destination with you, then charts a map of decision tickets: research (run by subagents), prototype, and grilling.'],
