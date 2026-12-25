@@ -58,6 +58,8 @@ Iterate until the user approves the breakdown.
 
 ### 5. Publish the tickets to the configured tracker
 
+First check that every scenario the tickets name is on the default branch on the remote: run `git fetch`, then look for each `@id-` tag in `features/` on `origin/<default branch>`. A scenario with local changes that are not pushed counts as missing. If one is missing, publish nothing: tell the user which scenarios are missing and that they must be on the default branch first. Do not commit them yourself.
+
 Publish the approved tickets to the tracker that `/setup-repo` configured (see its tracker doc). Publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. If the source was an existing issue, make each ticket its sub-issue (tracker doc's operation). Apply the `ready-for-agent` triage label unless instructed otherwise; the tickets are agent-grabbable by construction. Call the Skill tool with "leaving-pr-comments" and end each issue with its attribution line.
 
 Work the **frontier**: any ticket whose blockers are all done. For a purely linear chain that means top to bottom.

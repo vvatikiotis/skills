@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Software engineering workflows</title>
+<meta name="claude:search" content="An interactive map of a set of Software Engineering agent skills, grouped by workflow. Pick a workflow such as main path, fix a bug or ship a change to see which skills you start, which skills they call, and where the agent stops. A call graph with a toggle for reference skills.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#04140d);--ink:light-dark(#0b0b0b,#e9f5ee);--muted:light-dark(#5c605e,#9db6aa);--head:light-dark(#0b0b0b,#f2fbf6);
+--green:light-dark(#00a86b,#34d399);--band:light-dark(#00a86b,#0b5e40);--bandink:light-dark(#000,#f2fff8);
+--pink:light-dark(#ffd6e0,#ffb8c9);--pinktext:light-dark(#c2185b,#ffb8c9);--pinkink:#3a0010;--panel:light-dark(#f2faf6,#0a2218);--node:light-dark(#fff,#06190f);--line:light-dark(#d5ddd9,#1f3a2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-width:1280px;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;overflow-wrap:anywhere}
+header{background:var(--band);color:var(--bandink)}
+.wrap{max-width:1680px;margin:0 auto;padding:0 32px}
+header .wrap{padding-top:28px;padding-bottom:22px}
+h1{font-size:48px;line-height:1.05;margin:0 0 8px;font-weight:800}
+header p{margin:0;max-width:62ch;font-size:17px}
+.bar{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-top:12px;padding-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 520px}
+button{font:inherit;font-size:14px;color:var(--ink);background:var(--node);border:1.5px solid var(--ink);border-radius:999px;padding:8px 13px;min-height:40px;cursor:pointer}
+button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#000;font-weight:600}
+button:focus-visible,g[tabindex]:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+/* Clear selection: a light reset control, set apart from the workflow chips by a gap and a thin rule. */
+.chips .reset{position:relative;margin-left:22px;display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--muted);padding:8px 10px}
+.chips .reset::before{content:'';position:absolute;left:-12px;top:9px;bottom:9px;border-left:1px solid var(--line)}
+.chips .reset:hover{color:var(--ink);background:var(--panel)}
+.chips .reset svg{width:15px;height:15px}
+.chips button.inwf{border:2px dashed var(--green);padding:7.5px 12.5px}
+.toggles{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.toggles label{display:flex;align-items:center;gap:6px;min-height:40px;cursor:pointer}
+.toggles input{width:18px;height:18px;accent-color:var(--green)}
+main .wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:32px;padding-top:24px;padding-bottom:48px}
+svg#map{display:block;width:100%;height:auto;color:var(--ink)}
+svg text{font:15px "Schibsted Grotesk",system-ui,sans-serif;fill:currentColor}
+/* While a skill is traced, the other edges stay visible: the selected workflow's at 35%. */
+svg#map.tracing path.e{opacity:.12}
+svg#map.tracing path.e.lit{opacity:.35}
+svg#map.tracing path.e.hot{opacity:1;stroke:var(--green);stroke-width:3.5;marker-end:url(#ah)}
+svg#map.tracing g.node.hot{opacity:1}
+svg#map.tracing g.node.off.hot rect{fill-opacity:.2}
+svg#map.tracing g.node.off.hot text{fill:currentColor}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:14px;color:var(--muted);margin:10px 0 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:26px;height:14px;border-radius:4px;border:1.5px solid var(--ink)}
+aside{background:var(--panel);border-radius:14px;padding:24px;align-self:start;position:sticky;top:84px;max-height:calc(100vh - 100px);overflow-y:auto}
+aside h2{font-size:28px;line-height:1.15;margin:0 0 6px}
+aside .when{color:var(--muted);margin:0 0 14px}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+ol.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
+.n{width:26px;height:26px;border-radius:50%;background:var(--pink);color:var(--pinkink);font-weight:800;font-size:14px;display:grid;place-items:center}
+.n.agent{background:transparent;border:1.5px solid var(--muted);color:var(--muted)}
+.you{font-weight:600}
+.fact{margin:0 0 16px;padding:12px 14px;border:2px solid var(--green);border-radius:10px;background:var(--bg)}
+.fact code{white-space:nowrap}
+.fact b{display:block;color:var(--green);font-size:17px;margin-bottom:2px}
+.stop{margin:16px 0 0;padding:12px 14px;border-left:4px solid var(--green);background:var(--bg);border-radius:0 8px 8px 0}
+.meta{font-size:14px;color:var(--muted);margin:12px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.links button{font-size:13px;min-height:32px;padding:4px 10px}
+section.decide{border-top:1px solid var(--line)}
+section.decide .wrap{padding-top:22px;padding-bottom:40px}
+section.decide h2{font-size:24px;margin:0 0 10px}
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rules div{background:var(--panel);border-radius:12px;padding:14px 16px}
+.rules b{display:block;margin-bottom:4px}
+header .wrap{position:relative}
+@media(prefers-reduced-motion:no-preference){svg#map g.node,svg#map path{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Software engineering workflows</h1>
+<p>You decide what the system does. The agent implements it test-first and ships it. Pick a workflow to see what you type, which skills that starts, and where it stops.</p>
+</div></header>
+
+<div class="bar"><div class="wrap">
+<div class="chips" id="chips" role="group" aria-label="Workflows"></div>
+<div class="toggles">
+<label><input type="checkbox" id="tHelp" checked> Reference skills</label>
+</div>
+</div></div>
+
+<main><div class="wrap">
+<figure style="margin:0">
+<div><svg id="map" viewBox="0 0 1260 1124" role="img" aria-label="Skills you start on the left; skills they call to the right. The selected workflow is highlighted."></svg></div>
+<figcaption class="legend">
+<span><i class="sw" style="background:var(--ink)"></i> only when you type <code>/name</code></span>
+<span><i class="sw"></i> starts on a phrase, or when called</span>
+<span><i class="sw" style="border-style:dashed"></i> starts on its own</span>
+<span><i class="n" style="width:18px;height:18px;font-size:11px">1</i> you type it, in this order</span>
+<span><svg width="30" height="10" aria-hidden="true"><line x1="0" y1="5" x2="30" y2="5" style="stroke:var(--green)" stroke-width="2"/></svg> calls</span>
+<span><svg width="30" height="10" aria-hidden="true"><line x1="0" y1="5" x2="30" y2="5" style="stroke:var(--green)" stroke-width="2" stroke-dasharray="5 4"/></svg> you type next</span>
+</figcaption>
+</figure>
+<aside id="panel" aria-live="polite"></aside>
+</div></main>
+
+<section class="decide"><div class="wrap">
+<h2>Where the agent stops for you</h2>
+<div class="rules">
+<div><b>Behaviour no scenario covers</b>It asks you. If your own words already state it (your message, your PR comment, a ticket or bug report you wrote or triaged), it writes the scenario itself.</div>
+<div><b>Your words contradict a scenario</b>It shows you the old scenario and the new words, and asks. A task never changes an existing scenario on its own.</div>
+<div><b>An ADR-level choice</b>Hard to reverse, a real trade-off. It stops and says the choice needs a <code>/grill-with-docs</code> session.</div>
+<div><b>A guardrail blocks the work, or a new domain term</b>A conflict with an ADR, or a rule in AGENTS.md, IMPLEMENTATION_STANDARDS.md or a skill that blocks the work: it stops and asks. A new term: it goes on with a working name, marked as a proposed term in the commit message and the PR, until you decide it in a grilling session.</div>
+<div><b>Code choices</b>It decides, when nothing a user sees changes and the choice is not ADR-level: structure, libraries, data model, names, tests. A changed interface between modules needs evidence first. It records each decision in the commit message and the PR body.</div>
+<div><b>A session wrote scenarios, terms, ADRs or rejected requests</b>It lists them and asks "Commit these to main and push?", every time. No: the files stay uncommitted, and <code>/to-tickets</code> stops until its scenarios are on main.</div>
+</div>
+</div></section>
+
+<script>
+{
+const S = {
+ 'setup-repo':{m:'x',t:'/setup-repo',d:'Sets a repo up once: tracker notes, the AGENTS.md block, GLOSSARY.md, docs/adr/, CODING_STANDARDS.md, IMPLEMENTATION_STANDARDS.md, features/ and a BDD runner in CI.'},
+ 'grill-with-docs':{m:'x',t:'/grill-with-docs',d:'Interviews you about behaviour, domain terms and ADR-level choices, never code. Your answers become scenarios, glossary terms and ADRs. At the end it asks to commit them to main.'},
+ 'wayfinder':{m:'x',t:'/wayfinder',d:'Plans work bigger than one session as a map of decision tickets on the tracker, and resolves them one at a time.'},
+ 'triage':{m:'x',t:'/triage',d:'Moves incoming issues through triage labels. Before it marks one ready for the agent, it writes the scenarios and shows them to you.'},
+ 'to-tickets':{m:'x',t:'/to-tickets',d:'Splits the agreed work into vertical-slice tickets. Each ticket lists its scenario IDs and what blocks it. It publishes only when those scenarios are on main.'},
+ 'implement':{m:'x',t:'/implement',d:'Builds one ticket test-first as commits on a branch, reviews them, and stops. No push, no PR.',
+  fact:['Local only','It never pushes and never opens a PR. It writes nothing to the remote or the tracker (GitHub, Forgejo or any other): it only reads the ticket. Then you choose: keep it local, "file a PR", or "full stop".']},
+ 'implement-spec':{m:'x',t:'/implement-spec',d:'Builds all tickets in parallel worktrees on one integration branch, and ends with one PR that is ready to merge.'},
+ 'full-stop':{m:'p',t:'"full stop"',d:'Takes a change to a PR that is ready to merge, then stops. You merge.',
+  fact:['Reviews only what is new','It reviews only the commits after the last one with the trailer `Reviewed: review-standards-spec`, which `/implement` and `/implement-spec` add. With no such commit, it reviews the whole branch from where it left main. After either one there is usually nothing new, so it skips the review.']},
+ 'full-send':{m:'p',t:'"full send"',d:'Takes a change all the way: PR, green CI, merge.',
+  fact:['Reviews only what is new','It reviews only the commits after the last one with the trailer `Reviewed: review-standards-spec`, which `/implement` and `/implement-spec` add. With no such commit, it reviews the whole branch from where it left main. After either one there is usually nothing new, so it skips the review.']},
+ 'diagnosing-bugs':{m:'a',t:'"diagnose"',d:'Finds a fast command that fails on the bug before any fix. Then fixes it through tdd.'},
+ 'catch-up':{m:'p',t:'"catch up"',d:'Gets you back into an old thread, or closes it out when the work is no longer needed.'},
+ 'takeover':{m:'p',t:'"take over"',d:'Finishes someone else\'s work and keeps their credit.'},
+ 'codebase-overview':{m:'x',t:'/codebase-overview',d:'Maps an unfamiliar codebase: modules, interfaces, call flows, safe and risky areas.'},
+ 'improve-codebase-architecture':{m:'x',t:'/improve-codebase-architecture',d:'Finds deepening opportunities, shows them as a report, then grills you through the one you pick.'},
+ 'retro':{m:'x',t:'/retro',d:'Turns the mistakes of a coding session into checks and fixes to the steering files.'},
+ 'wizard':{m:'x',t:'/wizard',d:'Writes an interactive bash wizard for the steps only a person can do.'},
+ 'file-pr':{a:'Ship',m:'p',t:'file-pr',d:'Writes the PR body (problem and solution, decisions, verification) and opens or updates the PR.',say:'"file a PR"'},
+ 'modernize':{a:'Ship',m:'p',t:'modernize',d:'Rebases an old PR and judges whether it should still exist.',say:'"modernize"'},
+ 'grilling':{a:'Think',m:'p',t:'grilling',d:'Interviews you in rounds. Each question comes with a recommended answer.',say:'"grill me"'},
+ 'research':{a:'Think',m:'p',t:'research',d:'Writes cited findings to a file in the repo.',say:'"research"'},
+ 'prototype':{a:'Think',m:'p',t:'prototype',d:'Builds a throwaway prototype to answer one design question. No tests: once you approve a prototype, tdd builds its decision into the real code.',say:'"prototype"'},
+ 'review-standards-spec':{a:'Review',m:'p',t:'review-standards-spec',d:'Reviews a diff against the coding standards and the scenarios. Reports findings; the skill that called it asks you about behaviour no scenario covers.',say:'"review standards"'},
+ 'babysit-pr':{a:'Ship',m:'p',t:'babysit-pr',d:'Watches CI and review bots on a PR. Fixes mechanical findings, sends real bugs through tdd, asks you about behaviour. In a long session, a fresh agent does the watching.',say:'"babysit"'},
+ 'tdd':{a:'Implement',m:'a',t:'tdd',d:'Test-first, red then green; refactoring is left to the review. For each scenario: write the step definitions, see it fail, build the code under it test-first.'},
+ 'behavior-specification':{a:'Spec',m:'p',t:'behavior-specification',d:'Writes Gherkin scenarios in features/. Never changes the meaning of one without your OK.',say:'"behavior spec"'},
+ 'commit-decisions':{a:'Spec',m:'p',only:1,t:'commit-decisions',d:'Lists the scenarios, glossary terms, ADRs and rejected requests a session wrote and asks "Commit these to main and push?". On yes, it commits only those files to main. When main is protected, it opens a small PR through file-pr.'},
+ 'domain-modeling':{a:'Think',m:'a',t:'domain-modeling',d:'Writes GLOSSARY.md terms and ADRs, only inside a grilling session.'},
+ 'codebase-design':{a:'Implement',m:'p',t:'codebase-design',d:'Shared vocabulary (module, interface, seam, depth) and the evidence test for boundary changes.',say:'"deep module"',h:1},
+ 'leaving-pr-comments':{a:'Ship',m:'a',t:'leaving-pr-comments',d:'Attribution format for every comment and issue the agent posts.',h:1},
+ 'writing-for-agents':{m:'a',t:'writing-for-agents',d:'Rules for writing skills, AGENTS.md and CLAUDE.md.',h:1,
+  fact:['Not a pure Software Engineering skill','It is listed under "General skills": its rules cover any text written for agents, not only code work. It is on this map because `/retro` calls it.']}
+};
+// Calls made only in a special case (the skill started directly; a protected main).
+// The map draws them, but no workflow follows them.
+const RARE = [['behavior-specification','commit-decisions'],['commit-decisions','file-pr']];
+const rare = (a, b) => RARE.some(([x, y]) => x === a && y === b);
+// Notes shown under a skill (at) while a skill (when, which may be the same one) is toggled on.
+// When two toggled skills have a note for the same skill, no note shows there.
+const NOTES = [
+ {at:'review-standards-spec', when:'implement-spec', text:'Runs once, after all tickets, on the whole branch.'},
+ {at:'review-standards-spec', when:'implement', text:'Reviews this ticket only. No review of the whole feature.'},
+ {at:'prototype', when:'prototype', text:'Only the prototype you approve goes to tdd.'}
+];
+const CALLS = {
+ 'grill-with-docs':['grilling','domain-modeling','behavior-specification','commit-decisions'],
+ 'wayfinder':['grilling','domain-modeling','behavior-specification','commit-decisions','research','prototype','leaving-pr-comments'],
+ 'triage':['grilling','domain-modeling','behavior-specification','commit-decisions','leaving-pr-comments'],
+ 'to-tickets':['leaving-pr-comments'],
+ 'implement':['tdd','review-standards-spec'],
+ 'implement-spec':['tdd','review-standards-spec','file-pr','babysit-pr','leaving-pr-comments'],
+ 'tdd':['behavior-specification','codebase-design'],
+ 'diagnosing-bugs':['tdd'],
+ 'full-stop':['tdd','review-standards-spec','file-pr','babysit-pr'],
+ 'full-send':['tdd','review-standards-spec','file-pr','babysit-pr'],
+ 'file-pr':['babysit-pr','leaving-pr-comments'],
+ 'babysit-pr':['tdd','leaving-pr-comments'],
+ 'takeover':['modernize','tdd','file-pr','babysit-pr','leaving-pr-comments'],
+ 'modernize':['tdd','leaving-pr-comments'],
+ 'catch-up':['leaving-pr-comments'],
+ 'codebase-overview':['codebase-design'],
+ 'improve-codebase-architecture':['codebase-design','grilling','domain-modeling','commit-decisions'],
+ 'retro':['writing-for-agents'],
+ 'prototype':['tdd','leaving-pr-comments'],
+ 'behavior-specification':['commit-decisions'],
+ 'commit-decisions':['file-pr']
+};
+const WF = [
+ {id:'main',name:'Main path',when:'From an idea to a PR that is ready to merge.',
+  e:[['setup-repo',1],['grill-with-docs',2],['to-tickets',3],['implement',4],['implement-spec',4,'end'],['full-stop',5]],
+  steps:[['/setup-repo','Once per repo. Adds the tracker notes, the AGENTS.md block, GLOSSARY.md, docs/adr/, CODING_STANDARDS.md, IMPLEMENTATION_STANDARDS.md, features/ and a BDD runner in CI.'],
+   ['/grill-with-docs','grilling asks you about behaviour. behavior-specification writes your answers as scenarios. domain-modeling writes terms and ADRs.'],
+   ['','The agent asks "Commit these to main and push?" Say yes to go on: /to-tickets stops until the scenarios are on main.'],
+   ['/to-tickets','Publishes tickets. Each one lists its scenario IDs.'],
+   ['/implement #12','tdd makes each scenario fail, then builds the code test-first. review-standards-spec reviews the result.'],
+   ['or /implement-spec','For a feature with several tickets: builds them in parallel, reviews the whole branch once, and ends with one PR that is ready to merge. Skip step 5.'],
+   ['"full stop"','file-pr opens the PR. babysit-pr gets CI green and handles the review bots.']],
+  stop:'A PR that is ready to merge. You merge it.'},
+ {id:'decide',name:'Decide a feature',when:'You know roughly what you want, and the details are open.',
+  e:[['grill-with-docs',1],['to-tickets',2]],
+  steps:[['/grill-with-docs','Questions on behaviour, domain terms and ADR-level choices, never code. Agreed behaviour becomes @approved scenarios; open questions become @proposed.'],
+   ['','The agent asks "Commit these to main and push?" Say yes to go on: /to-tickets stops until the scenarios are on main.'],
+   ['/to-tickets','Vertical-slice tickets on the tracker, each with its scenario IDs and what blocks it.']],
+  stop:'Tickets ready for /implement or /implement-spec.'},
+ {id:'big',name:'Plan big work',when:'The work is bigger than one session can hold.',
+  e:[['wayfinder',1],['to-tickets',2]],
+  // A wayfinder prototype ticket keeps only the decision; tdd builds it later.
+  skip:[['prototype','tdd']],
+  steps:[['/wayfinder <idea>','Names the destination with you, then charts a map of decision tickets: research (run by subagents), prototype, and grilling.'],
+   ['/wayfinder <map>','Resolves the next decision ticket. Decided behaviour becomes scenarios. An approved prototype is not built here: its code goes through tdd later, like any other code that goes to production. Repeat until the way is clear.'],
+   ['','At the end of each session that wrote scenarios, terms or ADRs, the agent asks "Commit these to main and push?" Say yes to go on: /to-tickets stops until the scenarios are on main.'],
+   ['/to-tickets','When nothing is left to decide, hand off. For example, turn the result into build tickets.']],
+  stop:'A map with nothing left to decide, ready to hand off.'},
+ {id:'triage',name:'Triage issues',when:'Issues and outside PRs come in faster than you read them.',
+  e:[['triage',1],['implement',2]],
+  steps:[['/triage','Moves issues through the triage labels, and grills an unclear one with you. Before "ready for agent", it writes @approved scenarios and shows them to you; they travel in the agent brief. New terms, ADRs and rejected requests: it asks to commit them to main.'],
+   ['/implement #n','Builds the ticket from its scenarios.']],
+  stop:'Labelled issues. Agent-ready ones list their scenario IDs.'},
+ {id:'implement',name:'Implement',when:'Tickets with scenarios exist.',
+  e:[['implement',1],['implement-spec',1]],
+  steps:[['/implement #12','One ticket. tdd per scenario, then review-standards-spec. Stops at reviewed commits on a branch: no push, no PR.'],
+   ['or /implement-spec','All tickets, one subagent each, on one integration branch. It collects their questions and asks you once. Ends with one PR via file-pr and babysit-pr.']],
+  stop:'Reviewed commits, or one PR ready to merge. Never merges.'},
+ {id:'ship',name:'Ship a change',when:'The change is on a branch, or small enough to write now.',
+  e:[['full-stop',1],['full-send',1],['file-pr',1],['babysit-pr',1]],
+  steps:[['"full stop"','Writes any missing code through tdd. Reviews the commits that are not reviewed yet. file-pr opens the PR; babysit-pr gets it green.'],
+   ['or "full send"','The same, and it also merges.'],
+   ['or "file a PR"','Opens the PR only.'],
+   ['or "babysit"','Watches a PR that is already open: gets CI green and handles the review bots.']],
+  stop:'Ready to merge, merged, opened, or green.'},
+ {id:'bug',name:'Fix a bug',when:'Something is broken, throws, fails or is slow.',
+  e:[['diagnosing-bugs',1],['full-stop',2]],
+  steps:[['"diagnose"','Or just describe the bug. No fix until a fast command fails on it.'],
+   ['','tdd: a bug users can see gets a new @approved scenario that fails first. An internal bug gets a failing unit test. Then the fix.'],
+   ['"full stop"','Ships the fix as a PR.']],
+  stop:'A PR with a fix whose test failed first.'},
+ {id:'continue',name:'Continue old work',when:'A thread, branch or PR has gone stale, or is someone else\'s.',
+  e:[['catch-up',1],['takeover',1],['modernize',1]],
+  steps:[['"catch up"','Checks if the old work is still needed. Then drops it, or rebases it and gives you a short summary.'],
+   ['or "take over"','Finishes someone else\'s work and keeps their credit: modernize, tdd for new code, and file-pr and babysit-pr when you want a PR.'],
+   ['or "modernize"','Rebases an old PR and judges if it should still exist. tdd only for rework.']],
+  stop:'The work resumed, finished, or dropped.'},
+ {id:'arch',name:'Architecture',when:'You need to understand a codebase, or make it easier to change.',
+  e:[['codebase-overview',1],['improve-codebase-architecture',2]],
+  steps:[['/codebase-overview','A map of modules, interfaces, flows, and safe and risky areas.'],
+   ['/improve-codebase-architecture','A report of deepening candidates. You pick one, and it grills you through it. domain-modeling records the decisions, and commit-decisions asks to commit them to main.']],
+  stop:'A map, then decisions recorded as ADRs and terms.'}
+];
+const GROUPS = [['Set up',['setup-repo']],['Decide',['grill-with-docs','wayfinder','triage','to-tickets']],['Implement',['implement','implement-spec']],['Ship',['full-stop','full-send']],['Fix',['diagnosing-bugs']],['Continue',['catch-up','takeover']],['Architecture',['codebase-overview','improve-codebase-architecture']],['Standalone',['retro','wizard']]];
+const COLS = [[60,270],[400,150],[610,215],[880,90],[1030,215]];
+const P = {
+ 'file-pr':[1,582],'modernize':[1,794],
+ 'grilling':[2,200],'research':[2,248],'prototype':[2,296],'commit-decisions':[2,404],'review-standards-spec':[2,452],'babysit-pr':[2,624],
+ 'tdd':[3,534],
+ 'behavior-specification':[4,238],'domain-modeling':[4,286],'leaving-pr-comments':[4,704],'codebase-design':[4,874],'writing-for-agents':[4,1006]
+};
+const H = 38, labels = [], VBW = 1260;
+let y = 74;
+for (const [g, ns] of GROUPS) { labels.push([g, y + 8]); y += 22; for (const n of ns) { P[n] = [0, y]; y += 48; } y += 12; }
+const box = n => { const [c, yy] = P[n]; return {x: COLS[c][0], y: yy, w: COLS[c][1], c}; };
+const by = {}; for (const [a, bs] of Object.entries(CALLS)) for (const b of bs) (by[b] ||= []).push(a);
+
+const NS = 'http://www.w3.org/2000/svg', svg = document.getElementById('map');
+const el = (t, a, p = svg) => { const e = document.createElementNS(NS, t); for (const k in a) { const v = String(a[k]); if (v.startsWith('var(')) e.style.setProperty(k, v); else e.setAttribute(k, v); } p.appendChild(e); return e; };
+const defs = el('defs', {});
+const mk = el('marker', {id:'ah', viewBox:'0 0 10 10', refX:'9', refY:'5', markerWidth:'7', markerHeight:'7', orient:'auto-start-reverse'}, defs);
+el('path', {d:'M0,0 L10,5 L0,10 z', fill:'var(--green)'}, mk);
+
+const st = {sel: new Set(['main']), node: null, on: new Set(), hov: null, mute: null, help: true};
+try { const h = location.hash.slice(1); if (WF.some(w => w.id === h)) st.sel = new Set([h]); } catch (e) {}
+
+// skip: calls [from, to] that a workflow does not follow.
+function closure(starts, skip = []) { const out = new Set(starts), q = [...starts]; while (q.length) { const a = q.pop(); for (const b of CALLS[a] || []) if (!out.has(b) && !rare(a, b) && !skip.some(([x, y]) => x === a && y === b)) { out.add(b); q.push(b); } } return out; }
+const reach = w => closure(w.e.map(x => x[0]), w.skip);
+
+function draw() {
+ while (svg.lastChild !== defs) svg.removeChild(svg.lastChild);
+ const shown = n => st.help || !S[n].h;
+ const active = new Set(), entries = new Map(), nexts = [];
+ for (const w of WF) if (st.sel.has(w.id)) {
+  for (const n of reach(w)) active.add(n);
+  for (const [n, k] of w.e) entries.set(n, st.sel.size > 1 ? '' : k);
+  // Next-step arrows: from every entry of step k to every entry of step k+1, except from an entry marked 'end'.
+  const ks = [...new Set(w.e.map(x => x[1]))].sort((a, b) => a - b);
+  for (let j = 0; j < ks.length - 1; j++) for (const a of w.e.filter(x => x[1] === ks[j] && x[2] !== 'end')) for (const b of w.e.filter(x => x[1] === ks[j + 1])) nexts.push([a[0], b[0]]);
+ }
+ const none = st.sel.size === 0, on = n => none || active.has(n);
+ const hd = [['You start these: type /skill-name or say the phrase', 0, 17, 'var(--pinktext)']];
+ // The map scales with its width; keep each column heading at its size in screen pixels.
+ const k = VBW / (svg.clientWidth || VBW), base = Math.round(Math.max(...hd.map(h => h[2])) * k + 2);
+ for (const [t, c, px, col] of hd) {
+  const hf = px * k;
+  // Inline style: the stylesheet's "svg text{font:...}" overrides font attributes.
+  const h = el('text', {style: `font-size:${hf.toFixed(1)}px;font-weight:400`, x: COLS[c][0], y: base, fill: col});
+  h.textContent = t;
+  const room = VBW - 8 - COLS[c][0], len = h.getComputedTextLength();
+  if (len > room) h.style.fontSize = (hf * room / len).toFixed(1) + 'px';
+ }
+ for (const [g, ly] of labels) el('text', {x: COLS[0][0], y: ly, 'font-size': '12', fill: 'var(--muted)'}).textContent = g;
+ for (const [a, bs] of Object.entries(CALLS)) for (const b of bs) {
+  if (!S[a] || !S[b] || !shown(a) || !shown(b)) continue;
+  const lit = !none && active.has(a) && active.has(b) && !rare(a, b);
+  if (!none && !lit && !st.on.has(a) && !st.on.has(b)) continue;
+  const A = box(a), B = box(b), back = B.c < A.c, x1 = back ? A.x : A.x + A.w, y1 = A.y + H / 2, x2 = back ? B.x + B.w + 2 : B.x - 2, y2 = B.y + H / 2, dx = (back ? -1 : 1) * Math.max(40, Math.abs(x2 - x1) / 2);
+  el('path', {class: lit ? 'e lit' : 'e', 'data-a':a, 'data-b':b, d:`M${x1},${y1} C${x1 + dx},${y1} ${x2 - dx},${y2} ${x2},${y2}`, fill:'none', stroke: lit ? 'var(--green)' : 'currentColor', 'stroke-width': lit ? 2 : 1, opacity: lit ? .9 : .18, 'marker-end': lit ? 'url(#ah)' : ''});
+ }
+ for (const [a, b] of nexts) {
+  const A = box(a), B = box(b), y1 = A.y + H / 2, y2 = B.y + H / 2, k = Math.min(50, 14 + Math.abs(y2 - y1) * .12);
+  el('path', {d:`M${A.x - 2},${y1} C${A.x - k},${y1} ${B.x - k},${y2} ${B.x - 4},${y2}`, fill:'none', stroke:'var(--green)', 'stroke-width':2, 'stroke-dasharray':'6 5', 'marker-end':'url(#ah)'});
+ }
+ for (const n in S) {
+  if (!shown(n)) continue;
+  const s = S[n], b = box(n), g = el('g', {class: on(n) ? 'node' : 'node off', tabindex:'0', role:'button', 'aria-pressed': st.on.has(n), 'aria-label': s.t + ': ' + s.d, opacity: on(n) ? 1 : .2});
+  const dark = s.m === 'x';
+  el('rect', {x:b.x, y:b.y, width:b.w, height:H, rx:8, fill: dark ? 'var(--ink)' : 'var(--node)', stroke: st.on.has(n) ? 'var(--green)' : 'var(--ink)', 'stroke-width': st.node === n ? 4.5 : st.on.has(n) ? 3 : 1.5, 'stroke-dasharray': s.m === 'a' ? '5 4' : ''}, g);
+  const tx = el('text', {x: b.x + (entries.has(n) ? 20 : 12), y: b.y + H / 2 + 5, fill: dark ? 'var(--bg)' : 'currentColor'}, g);
+  tx.textContent = s.t;
+  if (entries.has(n)) {
+   el('circle', {cx: b.x, cy: b.y + H / 2, r: 11, fill: 'var(--pink)', stroke: 'var(--bg)', 'stroke-width': 2}, g);
+   const k = entries.get(n); if (k) { const t = el('text', {x: b.x, y: b.y + H / 2 + 5, 'text-anchor': 'middle', 'font-size': '13', 'font-weight': '800', fill: 'var(--pinkink)'}, g); t.textContent = k; }
+  }
+  const pick = () => toggle(n);
+  g.addEventListener('click', pick);
+  g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(); } });
+  g.style.cursor = 'pointer';
+  g.dataset.n = n;
+  g.addEventListener('mouseenter', () => hover(n));
+  g.addEventListener('mouseleave', () => hover(null));
+  g.addEventListener('focus', () => hover(n));
+  g.addEventListener('blur', () => { if (st.hov === n) { st.hov = null; trace(); } });
+ }
+ const pick = {};
+ for (const nt of NOTES) if (st.on.has(nt.when) && S[nt.at] && shown(nt.at)) (pick[nt.at] ||= []).push(nt);
+ for (const [nt, more] of Object.values(pick)) {
+  if (more) continue;
+  const b = box(nt.at), fs = 12 * k, lh = fs * 1.35, pad = 8 * k, top = b.y + H + 6, maxw = b.w - 2 * pad;
+  const g = el('g', {class: 'note'}), r = el('rect', {x: b.x, y: top, width: b.w, rx: 8, fill: 'var(--panel)', stroke: 'var(--green)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4'}, g);
+  const tx = el('text', {style: `font-size:${fs.toFixed(1)}px`, fill: 'var(--ink)'}, g);
+  const lines = []; let line = '';
+  const probe = el('tspan', {}, tx);
+  for (const w of nt.text.split(' ')) { const t = line ? line + ' ' + w : w; probe.textContent = t; if (line && probe.getComputedTextLength() > maxw) { lines.push(line); line = w; } else line = t; }
+  if (line) lines.push(line);
+  tx.removeChild(probe);
+  lines.forEach((L, i) => { el('tspan', {x: b.x + pad, y: top + pad + fs * .95 + i * lh}, tx).textContent = L; });
+  r.setAttribute('height', (2 * pad + (lines.length - 1) * lh + fs * 1.2).toFixed(1));
+ }
+ trace();
+}
+
+// Hover (or keyboard focus) previews a skill's edges; toggled-on skills keep theirs.
+// After a click turns a skill off, its preview waits until the pointer leaves it.
+function hover(n) { if (!n) st.mute = null; if (n && n === st.mute) return; st.hov = n; trace(); }
+
+// A skill's edges stay highlighted while its node is toggled on.
+function toggle(n) {
+ if (st.on.has(n)) { st.on.delete(n); if (st.node === n) st.node = [...st.on].pop() || null; st.mute = n; st.hov = null; }
+ else { st.on.add(n); st.node = n; }
+ render();
+}
+
+function trace() {
+ const lit = new Set(st.on);
+ if (st.hov) lit.add(st.hov);
+ const any = lit.size > 0;
+ svg.classList.toggle('tracing', any);
+ const near = new Set(lit);
+ for (const p of svg.querySelectorAll('path.e')) { const hot = lit.has(p.dataset.a) || lit.has(p.dataset.b); p.classList.toggle('hot', hot); if (hot) { near.add(p.dataset.a); near.add(p.dataset.b); } }
+ for (const g of svg.querySelectorAll('g.node')) g.classList.toggle('hot', any && near.has(g.dataset.n));
+}
+
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const panel = document.getElementById('panel');
+function linkList(ns) { return ns.length ? '<div class="links">' + ns.map(n => S[n] ? `<button data-node="${esc(n)}">${esc(n)}</button>` : `<span class="meta" style="margin:0">${esc(n)} (not a Software Engineering skill)</span>`).join('') + '</div>' : '<p class="meta" style="margin:4px 0 0">none</p>'; }
+function side() {
+ if (st.node) {
+  const n = st.node, s = S[n];
+  const how = s.m === 'x' ? `Only when you type <code>${esc(s.t)}</code>.` : s.m === 'a' ? `On its own when the work fits${s.t.startsWith('"') ? `, or when you say ${esc(s.t)}` : ''}. Other skills call it too.` : s.only ? 'Only when another skill calls it.' : `When you say ${esc(s.say || s.t)}, or when another skill calls it.`;
+  const inw = WF.filter(w => reach(w).has(n));
+  panel.innerHTML = `<p class="meta" style="margin:0 0 4px">${s.a ? 'Building block · ' + esc(s.a) : 'Skill'}</p><h2>${esc(n)}</h2><p class="when">${esc(s.d)}</p>${s.fact ? `<div class="fact"><b>${esc(s.fact[0])}</b>${esc(s.fact[1]).replace(/`([^`]+)`/g, '<code>$1</code>')}</div>` : ''}
+   <p style="margin:0 0 12px"><b>Starts:</b> ${how}</p>
+   <b>Calls</b>${linkList(CALLS[n] || [])}<p style="margin:12px 0 0"><b>Called by</b></p>${linkList(by[n] || [])}
+   <p style="margin:12px 0 0"><b>In workflows</b></p><div class="links">${inw.map(w => `<button data-wf="${w.id}">${esc(w.name)}</button>`).join('') || '<span class="meta">none</span>'}</div>
+   ${st.sel.size ? `<p class="meta" style="margin-top:36px"><button data-back="1">Reset to selected workflow${st.sel.size > 1 ? 's' : ''}</button></p>` : ''}`;
+  return;
+ }
+ const ws = WF.filter(w => st.sel.has(w.id));
+ if (ws.length === 1) {
+  const w = ws[0];
+  let k = 0;
+  panel.innerHTML = `<p class="meta" style="margin:0 0 4px">Workflow</p><h2>${esc(w.name)}</h2><p class="when">${esc(w.when)}</p><ol class="steps">` +
+   w.steps.map(([you, what]) => { const alt = you.startsWith('or '); if (you && !alt) k++; return `<li><span class="n${you ? '' : ' agent'}">${you ? (alt ? 'or' : k) : '·'}</span><div>${you ? `<span class="you">${esc(alt ? you.slice(3) : you)}</span><br>` : ''}${esc(what)}</div></li>`; }).join('') +
+   `</ol><p class="stop"><b>Ends with:</b> ${esc(w.stop)}</p>`;
+  return;
+ }
+ if (!ws.length) { panel.innerHTML = `<h2>All skills</h2><p class="when">No workflow is selected, so the map shows every call. Pick a workflow above to follow one path. Click a skill to see, with a dashed green border, the workflows that use it.</p>`; return; }
+ panel.innerHTML = `<h2>${ws.length} workflows</h2><p class="when">Pink circles mark what you type. Pick one workflow to see its steps.</p>` + ws.map(w => `<p style="margin:0 0 10px"><b>${esc(w.name)}:</b> ${esc(w.stop)}</p>`).join('');
+}
+panel.addEventListener('click', e => {
+ const t = e.target.closest('button'); if (!t) return;
+ if (t.dataset.node) { st.node = t.dataset.node; st.on.add(t.dataset.node); }
+ if (t.dataset.wf) { st.sel = new Set([t.dataset.wf]); st.node = null; st.on.clear(); }
+ if (t.dataset.back) { st.node = null; st.on.clear(); }
+ render();
+});
+
+svg.addEventListener('mouseleave', () => hover(null));
+let lastW = 0;
+const ro = new ResizeObserver(() => { const w = svg.clientWidth; if (w && w !== lastW) { lastW = w; draw(); } });
+ro.observe(svg);
+const chips = document.getElementById('chips');
+chips.innerHTML = WF.map(w => `<button data-id="${w.id}">${esc(w.name)}</button>`).join('') + '<button class="reset" data-id="-"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8a5.5 5.5 0 1 0 1.6-3.9"/><path d="M2.5 2.5v3.2h3.2"/></svg>Clear selection</button>';
+chips.addEventListener('click', e => {
+ const b = e.target.closest('button'); if (!b) return;
+ const id = b.dataset.id;
+ if (id === '-') st.sel = new Set();
+ else if (e.shiftKey || e.metaKey || e.ctrlKey) st.sel.has(id) ? st.sel.delete(id) : st.sel.add(id);
+ else st.sel = st.sel.size === 1 && st.sel.has(id) ? new Set() : new Set([id]);
+ st.node = null; st.on.clear();
+ try { history.replaceState(null, '', st.sel.size === 1 ? '#' + [...st.sel][0] : location.pathname); } catch (err) {}
+ render();
+});
+document.getElementById('tHelp').addEventListener('change', e => { st.help = e.target.checked; render(); });
+addEventListener('hashchange', () => { const h = location.hash.slice(1); if (WF.some(w => w.id === h)) { st.sel = new Set([h]); st.node = null; st.on.clear(); render(); } });
+
+function render() {
+ // No workflow selected and skills toggled on: mark the workflows that include any of them.
+ const inSel = st.sel.size === 0 && st.on.size > 0 ? new Set(WF.filter(w => { const c = reach(w); return [...st.on].some(n => c.has(n)); }).map(w => w.id)) : new Set();
+ for (const b of chips.querySelectorAll('button[data-id]')) if (b.dataset.id.length > 1) { b.setAttribute('aria-pressed', st.sel.has(b.dataset.id)); b.classList.toggle('inwf', inSel.has(b.dataset.id)); }
+ draw(); side();
+}
+render();
+document.fonts?.ready?.then(render);
+}
+</script>
+</body>
+</html>

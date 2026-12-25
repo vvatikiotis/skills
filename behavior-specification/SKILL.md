@@ -109,3 +109,7 @@ Before you finish, report:
 - the questions for the user;
 - the working names for new terms;
 - the no-runner message, when the project has no runner.
+
+## Commit
+
+When another skill called this one, do not commit: the caller handles it. When the user started this skill directly and you wrote scenarios, call the Skill tool with "commit-decisions" after the report.

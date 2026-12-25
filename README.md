@@ -1,11 +1,47 @@
 # Skills
 
-Agent skills, in 2 groups. Install them with the
+Agent skills, in 2 groups.
+
+## Using the skills (explore this first)
+
+### Guides
+
+- Which skills each workflow starts (download the file and open it in a browser): [docs/guide/workflows.html](docs/guide/workflows.html)
+- How to use the Software Engineering skills: [docs/guide/](docs/guide/README.md)
+- Each skill, how it starts and which skill calls which: [docs/guide/skills.md](docs/guide/skills.md)
+
+### Installing
+
+The skills are installed from the published repo,
+[vvatikiotis/skills](https://github.com/vvatikiotis/skills), with the
 [skills](https://github.com/vercel-labs/skills) package:
 
-```sh
-npx skills add vvatikiotis/skills
-```
+| | Command |
+|---|---|
+| Choose the skills, the agents and the scope with questions | `npx skills add vvatikiotis/skills` |
+| List the skills, without installing | `npx skills add vvatikiotis/skills --list` |
+| Install some skills by name | `npx skills add vvatikiotis/skills --skill tdd wait-what` |
+| Update the installed skills | `npx skills update` |
+
+- The skills are in two groups, `software-engineering` and `general`. A group
+  also holds every skill its skills call.
+- An install is a copy. It changes only when you run `npx skills update`.
+
+### Install the new skills after an update
+
+`npx skills update` does not install skills that are new in the published repo.
+It only lists them. The skills call each other, so install a new skill when one
+of your skills calls it. For example, five Software Engineering skills call
+`commit-decisions`: without it, they cannot do their last step.
+
+| | Command |
+|---|---|
+| Install one new skill | `npx skills add vvatikiotis/skills --skill commit-decisions` |
+| Install every skill you do not have, also the ones you left out before | `npx skills update --discover` |
+
+[Which skill calls which](docs/guide/skills.md#which-skill-calls-which) shows
+what your skills need. If you use the whole Software Engineering group, install
+each new skill of that group.
 
 ## Software Engineering
 
@@ -14,6 +50,7 @@ npx skills add vvatikiotis/skills
 - [catch-up](catch-up/SKILL.md)
 - [codebase-design](codebase-design/SKILL.md)
 - [codebase-overview](codebase-overview/SKILL.md)
+- [commit-decisions](commit-decisions/SKILL.md)
 - [diagnosing-bugs](diagnosing-bugs/SKILL.md)
 - [domain-modeling](domain-modeling/SKILL.md)
 - [file-pr](file-pr/SKILL.md)

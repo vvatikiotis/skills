@@ -13,3 +13,5 @@ Record each decision as it is made:
 - behaviour: decided behaviour becomes an `@approved` scenario, an open question a `@proposed` one (behavior-specification);
 - domain terms: `GLOSSARY.md` (domain-modeling);
 - ADR-level decisions: an ADR (domain-modeling), when the user accepts its offer.
+
+When the interview is done, call the Skill tool with "commit-decisions" for the scenarios, glossary terms and ADRs. Do this also when the user ends the interview early.

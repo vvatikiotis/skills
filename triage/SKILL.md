@@ -1,6 +1,6 @@
 ---
 name: triage
-description: "Trigger this if the user says '/triage'. Moves issues and external PRs through the triage labels: categorises, verifies, grills when needed, and for ready-for-agent writes the scenarios and an agent brief. Posts labels, comments and briefs to the tracker; commits nothing and builds nothing."
+description: "Trigger this if the user says '/triage'. Moves issues and external PRs through the triage labels: categorises, verifies, grills when needed, and for ready-for-agent writes the scenarios and an agent brief. Posts labels, comments and briefs to the tracker; commits only glossary terms, ADRs and rejected requests, after asking, and builds nothing."
 disable-model-invocation: true
 ---
 
@@ -80,6 +80,8 @@ Show counts and a one-line summary per item. Let the maintainer pick.
      - **Rejected (bug)**: give a polite explanation, then close.
      - **Rejected (enhancement)**: write to `.out-of-scope/`, link to it from a comment, then close ([OUT-OF-SCOPE.md](OUT-OF-SCOPE.md)).
    - `needs-triage`: apply the role. Optional comment if there's partial progress.
+
+6. **Commit the decisions.** If the session changed `GLOSSARY.md`, an ADR or a file in `.out-of-scope/`, call the Skill tool with "commit-decisions" for those files only, once, at the end of the session. Do this also after a quick state override. The scenario files stay uncommitted.
 
 ## Scenarios before ready-for-agent
 

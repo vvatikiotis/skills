@@ -14,6 +14,7 @@
         "./catch-up",
         "./codebase-design",
         "./codebase-overview",
+        "./commit-decisions",
         "./diagnosing-bugs",
         "./domain-modeling",
         "./file-pr",
