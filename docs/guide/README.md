@@ -40,7 +40,7 @@ decide, Implement and Review to implement, Ship to ship.
 | Think | domain-modeling | Writes `GLOSSARY.md` terms and ADRs, only in a grilling session | grill-with-docs, wayfinder, triage, improve-codebase-architecture |
 | Think | research | Collects facts from primary sources into a cited file | wayfinder |
 | Think | prototype | Builds a throwaway trial to answer one design question | wayfinder |
-| Spec | behavior-specification | Writes the `.feature` scenarios; changes a meaning only with your OK | grill-with-docs, wayfinder, triage, tdd |
+| Spec | behavior-specification | Writes the `.feature` scenarios (Change mode); changes a meaning only with your OK. Also checks them (Review mode), only when you ask | grill-with-docs, wayfinder, triage, tdd |
 | Spec | commit-decisions | Asks "Commit these to main and push?" for the scenarios, terms, ADRs and rejected requests of a session, and does it on your yes | grill-with-docs, wayfinder, triage, improve-codebase-architecture, behavior-specification |
 | Implement | tdd | Makes each scenario fail, then builds the code under it test-first | implement, implement-spec, diagnosing-bugs, full-stop, full-send, babysit-pr, takeover, modernize, prototype |
 | Implement | codebase-design | Gives the module design rules and the evidence test for boundary changes | tdd, codebase-overview, improve-codebase-architecture |
@@ -85,13 +85,14 @@ The scenarios in `features/` are the spec, and CI runs them. A scenario tagged
 agreed yet: the agent asks you before it builds it.
 
 Scenarios, glossary terms and ADRs are decisions, valid before any code
-exists, so they go to `main` first. At the end of a session that wrote some,
+exists, so they go to `main` first. At the end of an interview session that wrote some,
 the agent lists them and asks "Commit these to main and push?". It asks every
 time. When `main` is protected, it opens a small PR instead. If you say no,
 the files stay uncommitted. `/to-tickets` stops until its scenarios are on
 `main`, so merge that PR first. `/triage` asks only for glossary terms, ADRs
 and the rejected requests in `.out-of-scope/`: its scenarios travel in the
-agent brief.
+agent brief. A scenario that `tdd` adds for a bug or a small task ships with its
+code, so the agent does not ask.
 
 After a session in a worktree or on another branch, run `git pull` in your
 other checkouts of `main` before you build there.
@@ -101,7 +102,7 @@ other checkouts of `main` before you build there.
 | Decision | Who | Recorded in |
 |---|---|---|
 | Behaviour a user can see | you | scenarios in `features/` |
-| Hard to reverse, real trade-off (ADR-level) | you, in a grilling session | `docs/adr/` |
+| Hard to reverse, surprising without context, and a real trade-off (ADR-level) | you, in a grilling session | `docs/adr/` |
 | Domain terms | you, in a grilling session | `GLOSSARY.md` |
 | Code, when nothing a user sees changes and it is not ADR-level: structure, libraries, data model, names, tests | the agent | commit messages, then the PR body |
 
@@ -122,7 +123,7 @@ This is why the agent stops mid-workflow:
 - **A new domain term:** it does not stop. It goes on with a working name,
   marked as a proposed term in the commit message and the PR, until you
   decide it in a grilling session.
-- **A session wrote scenarios, terms, ADRs or rejected requests:** it lists them and asks
+- **An interview session wrote scenarios, terms, ADRs or rejected requests:** it lists them and asks
   "Commit these to main and push?", every time.
 - **A changed interface between modules:** a code choice, but it needs
   evidence first (`codebase-design`).
@@ -155,6 +156,7 @@ its group: `modernize` is in the Ship area, but in the Continue group.
 | Decide | Decide a feature, without building it yet | `/grill-with-docs`, then `/to-tickets` | tickets ready for `/implement` or `/implement-spec` |
 | Decide | Plan work bigger than one session | `/wayfinder` | decision tickets, resolved one by one, until nothing is left to decide |
 | Decide | Sort incoming issues | `/triage` | labelled issues; agent-ready ones list their scenarios |
+| Decide | Check that the scenarios still match the code, the tests, `GLOSSARY.md` and the ADRs | `/behavior-specification review` | a list of problems and questions for you; nothing is written |
 | Implement | Build all tickets of a feature at once | `/implement-spec` | one PR, ready to merge |
 | Ship | Ship a change you already have | "full stop", or "full send" to also merge | a PR ready to merge, or merged |
 | Ship | Open a PR only | "file a PR" | an open PR |

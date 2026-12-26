@@ -17,7 +17,7 @@ Read what exists. Do not assume.
 - **Earlier output:** `docs/agents/`.
 - **Domain docs:** `GLOSSARY.md`, `GLOSSARY-MAP.md`, `docs/adr/`. When a legacy `CONTEXT.md` is a glossary of domain terms, offer to `git mv` it to `GLOSSARY.md`.
 - **Coding standards:** `CODING_STANDARDS.md`, `IMPLEMENTATION_STANDARDS.md`, and coding rules in `CONTRIBUTING.md` or other docs.
-- **Spec:** `features/`, step definitions, a feature runner, and a root `SPEC.md`.
+- **Spec:** `features/`, step definitions, a feature runner, and each `SPEC.md` that states the project's behaviour (`git ls-files -co --exclude-standard SPEC.md '*/SPEC.md'`).
 - **Tests:** the test framework (Vitest, pytest, or other) and the language.
 - **CI:** `.github/workflows/`, and which workflow runs the tests on push and pull request.
 - **Labels:** `gh label list`.
@@ -154,6 +154,6 @@ Tell the user:
 - the files you wrote or changed, and the labels you created;
 - the two scenario commands;
 - that nothing is committed;
-- when the repo has a root `SPEC.md`: its scenarios move to `features/` in a separate step. Ask for the SPEC.md migration to feature files.
+- when exploration found a `SPEC.md`: its scenarios move to `features/` in a separate step, and new scenarios wait for it. Say "migrate SPEC.md" to start.
 
 The user can edit `docs/agents/*.md` directly later. Run /setup-repo again only to start over or to change the setup.

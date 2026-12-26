@@ -1,13 +1,21 @@
 ---
 name: behavior-specification
-description: "Trigger this if the user says 'behavior spec', 'feature file' or 'Given/When/Then'."
+description: "Trigger this if the user says 'behavior spec', 'feature file' or 'Given/When/Then', or asks to migrate SPEC.md."
 ---
 
 # Behavior Specification
 
 The spec is a set of Gherkin `.feature` files in `features/`. Each scenario states one behaviour that a user of the system can see: a screen, an API response, CLI output, or an error. CI runs the scenarios. This skill writes and reviews them. The caller owns interviews, code, tests and tickets.
 
-If the project has a root `SPEC.md`, read [MIGRATE.md](MIGRATE.md) first.
+## Unmigrated specs
+
+Look for specs in the older format before anything else: `git ls-files -co --exclude-standard SPEC.md '*/SPEC.md'`. A listed file that exists and states this project's behaviour is an **unmigrated spec**: it still holds behaviour that is not in `features/`. When there is one:
+
+- **The user asks to migrate:** follow [MIGRATE.md](MIGRATE.md). Only the user's request starts or continues a migration.
+- **Review:** check `features/` as usual. Report each unmigrated spec as "not migrated", with its file and the sections that have no feature file. Behaviour that such a section states belongs there, not under "no scenario covers".
+- **Change, or a call from another skill:** stop before any interview, scenario or code, and tell the user:
+
+  > This project has a spec that is not migrated: <files>. New scenarios wait until it is in `features/`. Say "migrate SPEC.md" to start or continue.
 
 ## Who decides
 

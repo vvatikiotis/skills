@@ -107,10 +107,10 @@ header .wrap{position:relative}
 <div class="rules">
 <div><b>Behaviour no scenario covers</b>It asks you. If your own words already state it (your message, your PR comment, a ticket or bug report you wrote or triaged), it writes the scenario itself.</div>
 <div><b>Your words contradict a scenario</b>It shows you the old scenario and the new words, and asks. A task never changes an existing scenario on its own.</div>
-<div><b>An ADR-level choice</b>Hard to reverse, a real trade-off. It stops and says the choice needs a <code>/grill-with-docs</code> session.</div>
+<div><b>An ADR-level choice</b>Hard to reverse, surprising without context, and a real trade-off. It stops and says the choice needs a <code>/grill-with-docs</code> session.</div>
 <div><b>A guardrail blocks the work, or a new domain term</b>A conflict with an ADR, or a rule in AGENTS.md, IMPLEMENTATION_STANDARDS.md or a skill that blocks the work: it stops and asks. A new term: it goes on with a working name, marked as a proposed term in the commit message and the PR, until you decide it in a grilling session.</div>
 <div><b>Code choices</b>It decides, when nothing a user sees changes and the choice is not ADR-level: structure, libraries, data model, names, tests. A changed interface between modules needs evidence first. It records each decision in the commit message and the PR body.</div>
-<div><b>A session wrote scenarios, terms, ADRs or rejected requests</b>It lists them and asks "Commit these to main and push?", every time. No: the files stay uncommitted, and <code>/to-tickets</code> stops until its scenarios are on main.</div>
+<div><b>An interview session wrote scenarios, terms, ADRs or rejected requests</b>It lists them and asks "Commit these to main and push?", every time. No: the files stay uncommitted, and <code>/to-tickets</code> stops until its scenarios are on main.</div>
 </div>
 </div></section>
 
@@ -144,7 +144,8 @@ const S = {
  'review-standards-spec':{a:'Review',m:'p',t:'review-standards-spec',d:'Reviews a diff against the coding standards and the scenarios. Reports findings; the skill that called it asks you about behaviour no scenario covers.',say:'"review standards"'},
  'babysit-pr':{a:'Ship',m:'p',t:'babysit-pr',d:'Watches CI and review bots on a PR. Fixes mechanical findings, sends real bugs through tdd, asks you about behaviour. In a long session, a fresh agent does the watching.',say:'"babysit"'},
  'tdd':{a:'Implement',m:'a',t:'tdd',d:'Test-first, red then green; refactoring is left to the review. For each scenario: write the step definitions, see it fail, build the code under it test-first.'},
- 'behavior-specification':{a:'Spec',m:'p',t:'behavior-specification',d:'Writes Gherkin scenarios in features/. Never changes the meaning of one without your OK.',say:'"behavior spec"'},
+ 'behavior-specification':{a:'Spec',m:'p',t:'behavior-specification',d:'Writes Gherkin scenarios in features/. Never changes the meaning of one without your OK.',say:'"behavior spec"',
+  fact:['Two modes: Change and Review','Change adds or edits a scenario or its tag. The skills that call this one use it. Review checks the scenarios against the code, the tests, GLOSSARY.md and the ADRs. It lists the problems and writes nothing. No other skill starts a review. To start one, type `/behavior-specification review`.']},
  'commit-decisions':{a:'Spec',m:'p',only:1,t:'commit-decisions',d:'Lists the scenarios, glossary terms, ADRs and rejected requests a session wrote and asks "Commit these to main and push?". On yes, it commits only those files to main. When main is protected, it opens a small PR through file-pr.'},
  'domain-modeling':{a:'Think',m:'a',t:'domain-modeling',d:'Writes GLOSSARY.md terms and ADRs, only inside a grilling session.'},
  'codebase-design':{a:'Implement',m:'p',t:'codebase-design',d:'Shared vocabulary (module, interface, seam, depth) and the evidence test for boundary changes.',say:'"deep module"',h:1},

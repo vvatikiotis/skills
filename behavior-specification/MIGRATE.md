@@ -1,10 +1,12 @@
 # Migrate from SPEC.md
 
-Temporary. Remove this file and its pointer in `SKILL.md` when no project uses a root `SPEC.md`.
+Temporary. When no project has a `SPEC.md` left, remove this file, and from `SKILL.md` the section "Unmigrated specs" and the trigger in the description.
 
-A project with a root `SPEC.md` moves its scenarios to `.feature` files in `features/`. The move keeps every meaning: it changes the format, not the behaviour. Every line of `SPEC.md` lands in one place: a scenario, a description, or a leftover whose new home the user chose.
+A project with a `SPEC.md`, in the root or in a subfolder, moves its scenarios to `.feature` files in `features/`. The move keeps every meaning: it changes the format, not the behaviour. Every line of `SPEC.md` lands in one place: a scenario, a description, or a leftover whose new home the user chose.
 
 The move can take more than one session. `SPEC.md` stays unchanged until step 8. A written feature file marks its section as done: on resume, start at the next section.
+
+When the project has more than one `SPEC.md`, do steps 2 to 8 for one file, then for the next. All of them share one `features/`, so each area name is unique across the files. Another project's `SPEC.md` is not part of this move: a reference to it stays as it is.
 
 1. **Runner.** The project needs `features/` and a feature runner. If either is missing, tell the user to run `/setup-repo` first, and stop.
 2. **Read.** Read every line of `SPEC.md`, even when the project's `AGENTS.md` says to read only some sections: each line must be mapped. Read `GLOSSARY.md` and the ADRs. Then find:
@@ -51,6 +53,8 @@ The move can take more than one session. `SPEC.md` stays unchanged until step 8.
    - each test, script and code comment that reads or names `SPEC.md`, with what it must read or name now;
    - each leftover whose home is a tracker issue;
    - each project copy of a skill from step 2.
-8. **Delete.** When no test or script reads `SPEC.md`, ask the user, then delete it. Run the duplicate-ID check, the project's tests and the project's doc checks, and compare with the baseline. When a result is worse than the baseline, report it and stop.
+
+   Ask the user which other projects name this `SPEC.md`: their references need the new place too.
+8. **Delete.** When no test or script reads `SPEC.md`, ask the user, then delete it. When it was never committed, say in the question that git cannot restore it. Run the duplicate-ID check, the project's tests and the project's doc checks, and compare with the baseline. When a result is worse than the baseline, report it and stop.
 
 **Done when:** every line of `SPEC.md` is in a scenario, a description, or a leftover home the user chose; the duplicate-ID check prints nothing; no file points to `SPEC.md` as a current document; and the tests and doc checks are no worse than the baseline.

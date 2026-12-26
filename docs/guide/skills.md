@@ -32,11 +32,20 @@ A few also start **on their own** when the work fits.
 | "modernize", "rebase this PR" | [`modernize`](../../modernize/SKILL.md) |
 | "catch up", "catch me up" | [`catch-up`](../../catch-up/SKILL.md) |
 | "review standards", "review spec" | [`review-standards-spec`](../../review-standards-spec/SKILL.md) |
-| "behavior spec", "feature file", "Given/When/Then" | [`behavior-specification`](../../behavior-specification/SKILL.md) |
+| "behavior spec", "feature file", "Given/When/Then", "migrate SPEC.md" | [`behavior-specification`](../../behavior-specification/SKILL.md) |
 | "grill", "grill me" | [`grilling`](../../grilling/SKILL.md) |
 | "research" | [`research`](../../research/SKILL.md) |
 | "prototype" | [`prototype`](../../prototype/SKILL.md) |
 | "deep module" | [`codebase-design`](../../codebase-design/SKILL.md) |
+
+Two of these check the spec, and they do different jobs:
+
+- **"review spec"** starts `review-standards-spec`. It checks a code diff
+  against the scenarios and the coding standards.
+- **`/behavior-specification review`** checks the scenarios themselves against
+  the code, the tests, `GLOSSARY.md` and the ADRs. It writes nothing. No other
+  skill starts it: the skills that call `behavior-specification` use its other
+  mode, Change, which writes scenarios.
 
 **Started on their own (4):** [`tdd`](../../tdd/SKILL.md) (code is being written), [`diagnosing-bugs`](../../diagnosing-bugs/SKILL.md)
 (something is broken; also "diagnose"), [`domain-modeling`](../../domain-modeling/SKILL.md) (`GLOSSARY.md` or
